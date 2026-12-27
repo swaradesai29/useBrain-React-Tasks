@@ -1,21 +1,13 @@
 import { useState } from 'react'
 
 export default function Counter() {
-  let count = 0
-
-  const add = () => {
-    count += 1
-  }
-
-  const remove = () => {
-    count -= 1
-  }
-
+  const[count,setCount] = useState(0)
+  
   return (
     <div>
       <h1 data-testid="count">{count}</h1>
-      <button onClick={add}>+</button>
-      <button onClick={remove}>-</button>
+      <button onClick={()=>setCount(count+1)}>+</button>
+      <button onClick={()=>setCount(count-1)}>-</button>
     </div>
   )
 }
