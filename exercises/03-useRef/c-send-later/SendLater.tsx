@@ -1,23 +1,37 @@
-import { useState } from 'react'
+
+import { useState, useRef, useEffect } from 'react'
 
 export default function SendLater({ onSend }: { onSend: (message: string) => void }) {
   const [message, setMessage] = useState('')
   const [waiting, setWaiting] = useState(false)
 
+  const messageRef = useRef(message)
+
+  useEffect(() => {
+    messageRef.current = message
+  }, [message])
+
   const sendLater = () => {
     setWaiting(true)
+
     setTimeout(() => {
-      onSend(message)
+      onSend(messageRef.current)
       setWaiting(false)
     }, 3000)
   }
 
   return (
     <div>
-      <input value={message} onChange={e => setMessage(e.target.value)} placeholder="Message" />
+      <input
+        value={message}
+        onChange={e => setMessage(e.target.value)}
+        placeholder="Message"
+      />
+
       <button onClick={sendLater} disabled={waiting}>
         {waiting ? 'Sending in 3s...' : 'Send in 3s'}
       </button>
+
       <p>Click send, then keep typing. What gets sent?</p>
     </div>
   )
