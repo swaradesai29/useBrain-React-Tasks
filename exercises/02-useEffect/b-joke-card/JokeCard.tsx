@@ -1,16 +1,34 @@
-import { useState } from 'react'
+
+import { useState, useEffect } from 'react'
 
 type Joke = { setup: string; punchline: string }
 
 export default function JokeCard() {
   const [joke, setJoke] = useState<string | null>(null)
 
-  fetch('/jokes.json')
-    .then(res => res.json())
-    .then((jokes: Joke[]) => {
-      const pick = jokes[Math.floor(Math.random() * jokes.length)]
-      setJoke(pick.setup + ' ' + pick.punchline)
+  useEffect(() => {
+    const controller = new AbortController()
+
+    fetch('/jokes.json', {
+      signal: controller.signal
     })
+      .then(res => res.json())
+      .then((jokes: Joke[]) => {
+        if (!controller.signal.aborted && jokes.length > 0) {
+          const pick = jokes[Math.floor(Math.random() * jokes.length)]
+          setJoke(`${pick.setup} ${pick.punchline}`)
+        }
+      })
+      .catch(error => {
+        if (error.name !== 'AbortError') {
+          setJoke('Failed to load joke.')
+        }
+      })
+
+    return () => {
+      controller.abort()
+    }
+  }, [])
 
   return (
     <div>

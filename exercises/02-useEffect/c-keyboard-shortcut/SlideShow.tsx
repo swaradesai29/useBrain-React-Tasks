@@ -5,12 +5,19 @@ const slides = ['🍕', '🌮', '🍜', '🍩', '🥤']
 export default function SlideShow() {
   const [index, setIndex] = useState(0)
 
-  useEffect(() => {
+   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') setIndex(i => (i + 1) % slides.length)
+      if (e.key === 'ArrowRight') {
+        setIndex(i => (i + 1) % slides.length)
+      }
     }
+
     window.addEventListener('keydown', onKey)
-  })
+
+    return () => {
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [])
 
   return (
     <div>
